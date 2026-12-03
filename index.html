@@ -1,0 +1,272 @@
+<!doctype html>
+<html lang="en-GB">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" type="image/png" href="icon-192.png">
+<link rel="apple-touch-icon" href="icon-180.png">
+<meta name="apple-mobile-web-app-title" content="Take-Home">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="theme-color" content="#0b6e69" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#12151a" media="(prefers-color-scheme: dark)">
+<title>Take-home pay calculator · England 2026/27</title>
+<style>
+  :root {
+    --bg: #f5f6f8;
+    --card: #ffffff;
+    --ink: #14181f;
+    --ink-2: #47505e;
+    --ink-3: #6b7482;
+    --rule: #dfe3ea;
+    --accent: #0b6e69;
+    --accent-soft: #e2f3f1;
+    --warn: #8a4b00;
+    --warn-soft: #fff3df;
+    --good: #0a6b3b;
+    --radius: 10px;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root {
+      --bg: #12151a;
+      --card: #1b2028;
+      --ink: #eef1f5;
+      --ink-2: #c1c8d3;
+      --ink-3: #96a0ae;
+      --rule: #2e3540;
+      --accent: #58c9c0;
+      --accent-soft: #17332f;
+      --warn: #f2b866;
+      --warn-soft: #3a2c14;
+      --good: #6bd69b;
+      color-scheme: dark;
+    }
+  }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0;
+    background: var(--bg);
+    color: var(--ink);
+    font: 16px/1.5 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  }
+  header.page, main, footer.page { max-width: 1120px; margin: 0 auto; padding: 0 16px; }
+  header.page { padding-top: 28px; padding-bottom: 8px; }
+  header.page p { margin: 0; color: var(--ink-3); font-size: .8rem; font-weight: 600; letter-spacing: .08em; text-transform: uppercase; }
+  header.page h1 { margin: .2rem 0 0; font-size: 1.6rem; letter-spacing: -.01em; }
+  main { display: grid; gap: 16px; grid-template-columns: minmax(0, 1fr); padding-top: 16px; padding-bottom: 32px; }
+  @media (min-width: 900px) {
+    main { grid-template-columns: minmax(0, 380px) minmax(0, 1fr); align-items: start; }
+  }
+  .col { display: grid; gap: 16px; min-width: 0; }
+  .card { background: var(--card); border: 1px solid var(--rule); border-radius: var(--radius); padding: 18px 20px; min-width: 0; }
+  .card h2 { margin: 0 0 12px; font-size: 1.05rem; }
+  .card h3 { margin: 16px 0 6px; font-size: .92rem; }
+  .hint { color: var(--ink-3); font-size: .85rem; margin: 6px 0 0; }
+  label.field { display: block; margin-bottom: 12px; }
+  label.field > span, .label {
+    display: block; font-size: .76rem; font-weight: 600; letter-spacing: .05em;
+    text-transform: uppercase; color: var(--ink-3); margin-bottom: 4px;
+  }
+  input[type=number], input[type=text], select {
+    width: 100%; padding: 9px 11px; font: inherit; color: var(--ink);
+    background: var(--card); border: 1px solid var(--rule); border-radius: 7px;
+    font-variant-numeric: tabular-nums;
+  }
+  input:focus, select:focus, button:focus-visible { outline: 2px solid var(--accent); outline-offset: 1px; }
+  input[type=range] { width: 100%; accent-color: var(--accent); margin-top: 8px; }
+  .row2 { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+  .check { display: flex; align-items: center; gap: 8px; margin-bottom: 12px; font-size: .92rem; }
+  .check input { width: 18px; height: 18px; accent-color: var(--accent); }
+  button {
+    font: inherit; font-size: .9rem; font-weight: 600; cursor: pointer; padding: 8px 12px;
+    border-radius: 7px; border: 1px solid var(--accent); background: transparent; color: var(--accent);
+  }
+  button:hover { background: var(--accent-soft); }
+  button.remove { border-color: var(--rule); color: var(--ink-3); padding: 8px 10px; }
+  .sac-row { border: 1px solid var(--rule); border-radius: 8px; padding: 10px; margin-bottom: 10px; display: grid; gap: 8px; }
+  .sac-row .line { display: grid; grid-template-columns: minmax(0, 1fr) 118px auto; gap: 8px; }
+
+  .hero { border-top: 4px solid var(--accent); }
+  .hero .big { font-size: clamp(2.2rem, 6vw, 3rem); font-weight: 700; letter-spacing: -.03em; line-height: 1.05; font-variant-numeric: tabular-nums; }
+  .hero .sub { color: var(--ink-3); font-size: .92rem; margin-top: 4px; font-variant-numeric: tabular-nums; }
+
+  .scroll { overflow-x: auto; }
+  table { width: 100%; border-collapse: collapse; font-size: .92rem; font-variant-numeric: tabular-nums; }
+  th, td { padding: 7px 6px; text-align: right; white-space: nowrap; }
+  th:first-child, td:first-child { text-align: left; white-space: normal; padding-left: 0; }
+  thead th { font-size: .74rem; letter-spacing: .05em; text-transform: uppercase; color: var(--ink-3); border-bottom: 1px solid var(--rule); }
+  tbody td { color: var(--ink-2); border-bottom: 1px solid var(--rule); }
+  tr.total td { color: var(--ink); font-weight: 700; border-top: 2px solid var(--ink); border-bottom: 0; }
+  tr.total td:not(:first-child) { color: var(--good); }
+  tr.subtotal td { color: var(--ink); font-weight: 600; }
+  tr.here td { background: var(--accent-soft); color: var(--ink); font-weight: 600; }
+  .pill { display: inline-block; font-size: .7rem; font-weight: 700; letter-spacing: .04em; text-transform: uppercase; background: var(--accent); color: var(--card); border-radius: 99px; padding: 1px 8px; margin-left: 6px; vertical-align: 1px; }
+
+  .code { font-size: 2.2rem; font-weight: 700; letter-spacing: -.01em; font-variant-numeric: tabular-nums; }
+  .note { border-left: 3px solid var(--accent); background: var(--accent-soft); padding: 9px 12px; border-radius: 0 7px 7px 0; margin: 10px 0 0; font-size: .92rem; }
+  .note.warn { border-left-color: var(--warn); background: var(--warn-soft); }
+  .note strong { color: var(--ink); }
+  ol.plan { margin: 0; padding-left: 0; list-style: none; counter-reset: plan; }
+  ol.plan li { counter-increment: plan; position: relative; padding: 10px 0 10px 38px; border-bottom: 1px solid var(--rule); }
+  ol.plan li:last-child { border-bottom: 0; }
+  ol.plan li::before {
+    content: counter(plan); position: absolute; left: 0; top: 10px; width: 26px; height: 26px;
+    border-radius: 50%; background: var(--accent); color: var(--card); font-weight: 700; font-size: .85rem;
+    display: grid; place-items: center;
+  }
+  ol.plan li b { display: block; }
+  ol.plan li span { color: var(--ink-2); font-size: .92rem; }
+  details { margin-top: 12px; }
+  summary { cursor: pointer; font-weight: 600; font-size: .92rem; color: var(--accent); }
+  dl.letters { display: grid; grid-template-columns: auto 1fr; gap: 4px 12px; font-size: .9rem; margin: 10px 0 0; }
+  dl.letters dt { font-weight: 700; }
+  dl.letters dd { margin: 0; color: var(--ink-2); }
+  ul.plain { margin: 8px 0 0; padding-left: 18px; color: var(--ink-2); font-size: .92rem; }
+  footer.page { color: var(--ink-3); font-size: .82rem; padding-bottom: 40px; }
+  footer.page a, .card a { color: var(--accent); }
+</style>
+</head>
+<body>
+
+<header class="page">
+  <p>England · tax year <span id="taxYear"></span></p>
+  <h1>Take-home pay calculator</h1>
+</header>
+
+<main>
+  <div class="col">
+
+    <section class="card">
+      <h2>1. Your pay</h2>
+      <label class="field"><span>Gross annual salary (£)</span>
+        <input type="number" id="gross" min="0" step="500" inputmode="decimal">
+      </label>
+      <label class="field"><span>Bonus this tax year (£)</span>
+        <input type="number" id="bonus" min="0" step="100" inputmode="decimal" placeholder="0">
+      </label>
+      <label class="field"><span>Pension contribution: <strong id="pensionPctLabel"></strong></span>
+        <input type="range" id="pensionPct" min="0" max="40" step="0.5">
+      </label>
+      <div class="row2">
+        <label class="field"><span>Pension type</span>
+          <select id="pensionMethod">
+            <option value="sacrifice">Salary sacrifice</option>
+            <option value="netpay">Net pay</option>
+            <option value="ras">Relief at source</option>
+          </select>
+        </label>
+        <label class="field"><span>Percentage of</span>
+          <select id="pensionBasis">
+            <option value="salary">Full salary</option>
+            <option value="qualifying">Qualifying earnings</option>
+          </select>
+        </label>
+      </div>
+      <p class="hint" id="pensionHint"></p>
+      <div class="row2" style="margin-top:12px">
+        <label class="field"><span>Student loan</span>
+          <select id="loanPlan">
+            <option value="none">None</option>
+            <option value="plan1">Plan 1</option>
+            <option value="plan2">Plan 2</option>
+            <option value="plan4">Plan 4</option>
+            <option value="plan5">Plan 5</option>
+          </select>
+        </label>
+        <label class="check" style="align-self:end"><input type="checkbox" id="postgrad"> Postgraduate loan</label>
+      </div>
+    </section>
+
+    <section class="card">
+      <h2>2. Salary sacrifice and deductions</h2>
+      <div id="sacRows"></div>
+      <button type="button" id="addSac">+ Add a deduction</button>
+      <p class="hint"><strong>NI only:</strong> you swap salary for a benefit that is still taxed (most benefits since 2017, such as a petrol car or gym membership). You stop paying NI on that salary, and the tax is collected by lowering your tax code.</p>
+      <p class="hint"><strong>Tax + NI:</strong> exempt schemes such as cycle to work, extra pension, or childcare vouchers you already had.</p>
+      <p class="hint"><strong>No saving:</strong> taken from your pay after tax and NI, such as a gym membership or union fee paid through payroll.</p>
+    </section>
+
+    <section class="card">
+      <h2>3. Tax code details</h2>
+      <label class="field"><span>Taxable benefits or other tax code reductions per year (£)</span>
+        <input type="number" id="benefits" min="0" step="50" inputmode="decimal" placeholder="e.g. 360">
+      </label>
+      <label class="field"><span>Marriage Allowance</span>
+        <select id="marriage">
+          <option value="none">Not used</option>
+          <option value="received">I receive it from my partner</option>
+          <option value="transferred">I transfer it to my partner</option>
+        </select>
+      </label>
+      <label class="field"><span>Tax code on my payslip (optional)</span>
+        <input type="text" id="payslipCode" placeholder="e.g. 1257L" autocomplete="off" spellcheck="false">
+      </label>
+    </section>
+
+    <section class="card">
+      <h2>4. Student loan details</h2>
+      <div class="row2">
+        <label class="field"><span>Balance (£)</span>
+          <input type="number" id="loanBalance" min="0" step="0.01" inputmode="decimal" placeholder="0">
+        </label>
+        <label class="field"><span>Balance as of</span>
+          <input type="date" id="loanBalanceDate">
+        </label>
+      </div>
+      <div class="row2">
+        <label class="field"><span>Interest rate (%)</span>
+          <input type="number" id="loanRate" min="0" step="0.1" inputmode="decimal">
+        </label>
+        <label class="field"><span>Written off in April</span>
+          <input type="number" id="loanWriteOffYear" min="2026" max="2100" step="1" inputmode="numeric" placeholder="e.g. 2036">
+        </label>
+      </div>
+      <p class="hint">From your Student Loans Company account. Plan 1 is written off 25 years after the April you were first due to repay. The result shows in "Your roadmap".</p>
+    </section>
+
+    <section class="card">
+      <h2>5. Back pay</h2>
+      <div class="row2">
+        <label class="field"><span>Pay rise owed (£ a year)</span>
+          <input type="number" id="backPayRise" min="0" step="100" inputmode="decimal" placeholder="e.g. 1000">
+        </label>
+        <label class="field"><span>Months of back pay</span>
+          <input type="number" id="backPayMonths" min="0" max="36" step="1" inputmode="numeric" placeholder="e.g. 3">
+        </label>
+      </div>
+      <label class="check"><input type="checkbox" id="backPayPension"> Pension is taken from the back pay</label>
+      <p class="hint">For a backdated pay award. Gross salary in section 1 is what you are paid in the month the back pay arrives.</p>
+      <div id="backpay"></div>
+    </section>
+
+  </div>
+
+  <div class="col">
+    <section class="card hero" id="hero" aria-live="polite"></section>
+    <section class="card"><h2>Where your pay goes</h2><div class="scroll" id="breakdown"></div></section>
+    <section class="card"><h2>Your pension options</h2><div id="pension"></div></section>
+    <section class="card"><h2>Your expected tax code</h2><div id="taxcode"></div></section>
+    <section class="card"><h2>Your tax band and what it means</h2><div id="bands"></div></section>
+    <section class="card">
+      <h2>What if my pay changes?</h2>
+      <label class="field"><span>New gross annual salary (£)</span>
+        <input type="number" id="newGross" min="0" step="500" inputmode="decimal">
+      </label>
+      <div id="payrise"></div>
+    </section>
+    <section class="card"><h2>Your roadmap as your pay grows</h2><div id="roadmap"></div></section>
+    <section class="card"><h2>Strategies for your position</h2><div id="strategies"></div></section>
+  </div>
+</main>
+
+<footer class="page">
+  <p>Rates and thresholds: <a href="https://www.gov.uk/guidance/rates-and-thresholds-for-employers-2026-to-2027">GOV.UK rates and thresholds for employers 2026 to 2027</a>, <a href="https://www.gov.uk/tax-codes/what-your-tax-code-means">GOV.UK tax codes</a>. Checked 11 November 2026.</p>
+  <p>This is an estimate for one job, paid evenly through the year, living in England. Payroll works to the penny each pay day, so your payslip can differ by a few pounds. It is information to help you understand your pay, not financial advice.</p>
+</footer>
+
+<script src="tax.js"></script>
+<script src="app.js"></script>
+<script>if ('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js').catch(function () {});</script>
+</body>
+</html>
