@@ -2,7 +2,7 @@
 
 A UK take-home pay calculator for the 2026/27 tax year (England).
 
-**Use it here:** https://YOUR-USERNAME.github.io/take-home-pay/
+**Use it here:** https://amysw13.github.io/take-home-pay/
 
 ## What it works out
 
